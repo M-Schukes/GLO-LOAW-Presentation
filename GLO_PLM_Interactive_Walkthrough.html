@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GLO Project Lifecycle — Interactive Walkthrough</title>
+<style>
+:root{
+  --navy:#10193F;
+  --navy-2:#1E2761;
+  --ink:#1F2333;
+  --muted:#5F6880;
+  --ice:#DCE4F7;
+  --paper:#F6F7FB;
+  --rule:#C9D1E6;
+  --gold:#A9761B;
+  --gold-soft:#F6EEDC;
+  --green:#2E6B4F;
+  --amber:#B4791C;
+  --red:#9E2B25;
+  --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --body:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--body);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px 72px}
+
+/* ---------- masthead ---------- */
+header.mast{background:var(--navy);color:#fff;padding:26px 0 0}
+.mast .wrap{padding-bottom:0}
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:#B9C4E8;margin:0 0 8px
+}
+.mast h1{
+  font-family:var(--display);font-weight:600;font-size:clamp(24px,3.2vw,38px);
+  line-height:1.12;margin:0 0 6px;letter-spacing:-.01em
+}
+.mast p.lede{margin:0;color:#AEB9E0;font-size:15px;max-width:62ch}
+.mast .note{
+  margin:14px 0 0;font-size:12.5px;color:#8E9AC6;
+  border-top:1px solid #2B3565;padding:10px 0 16px
+}
+
+/* ---------- the rail (signature) ---------- */
+.rail{background:var(--navy);padding:0 0 4px;position:sticky;top:0;z-index:40;
+  box-shadow:0 10px 24px -18px rgba(16,25,63,.9)}
+.rail-inner{max-width:1320px;margin:0 auto;padding:0 24px 14px;
+  display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:thin}
+.station{
+  flex:1 1 0;min-width:132px;background:none;border:0;cursor:pointer;
+  text-align:left;padding:12px 12px 12px 0;color:#AEB9E0;
+  font-family:var(--body);position:relative;
+  border-top:2px solid #2B3565;transition:color .18s,border-color .18s;
+}
+.station:not(:last-child){margin-right:8px}
+.station .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;display:block;margin-bottom:3px}
+.station .nm{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:#DCE4F7}
+.station .gt{display:block;font-family:var(--mono);font-size:10.5px;margin-top:5px;color:#8E9AC6}
+.station:hover{border-top-color:#6E7CB8}
+.station[aria-selected="true"]{border-top-color:var(--gold);color:#fff}
+.station[aria-selected="true"] .nm{color:#fff}
+.station[aria-selected="true"] .gt{color:#E4C689}
+.station:focus-visible{outline:2px solid #E4C689;outline-offset:3px;border-radius:3px}
+
+/* ---------- layout ---------- */
+.split{display:grid;grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);gap:34px;padding-top:34px}
+@media (max-width:960px){.split{grid-template-columns:1fr;gap:26px}}
+
+.colhead{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:18px
+}
+h2.phase{
+  font-family:var(--display);font-size:clamp(22px,2.6vw,30px);font-weight:600;
+  margin:0 0 8px;line-height:1.15;letter-spacing:-.01em;color:var(--navy)
+}
+p.phase-sub{margin:0 0 22px;color:var(--muted);font-size:14.5px;max-width:52ch}
+
+.block{margin:0 0 22px}
+.block h3{
+  font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);margin:0 0 9px;font-weight:600
+}
+ul.steps{list-style:none;margin:0;padding:0}
+ul.steps li{
+  position:relative;padding:0 0 11px 20px;font-size:14px;line-height:1.5
+}
+ul.steps li::before{
+  content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;
+  background:var(--navy-2);border-radius:50%
+}
+ul.steps li b{font-weight:600}
+
+.gatecard{
+  border:1px solid var(--rule);border-radius:5px;background:#fff;padding:16px 18px;margin:0 0 22px
+}
+.gatecard .gk{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+  display:block;margin-bottom:4px
+}
+.gatecard h4{font-family:var(--display);font-size:18px;margin:0 0 10px;color:var(--navy);font-weight:600}
+.who{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.who dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.who dd{margin:0}
+.outcomes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{
+  font-size:11.5px;padding:3px 9px;border-radius:20px;border:1px solid var(--rule);
+  background:var(--paper);color:var(--ink)
+}
+.pill.g{border-color:#B6CEC2;background:#EDF4F0;color:var(--green)}
+.pill.a{border-color:#E3CFA4;background:var(--gold-soft);color:var(--amber)}
+.pill.r{border-color:#E3C4C1;background:#FBEDEC;color:var(--red)}
+
+.sla{
+  display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--rule);border-radius:5px;
+  background:#fff;overflow:hidden;margin:0 0 22px
+}
+.sla div{flex:1 1 120px;padding:11px 13px;border-right:1px solid var(--rule)}
+.sla div:last-child{border-right:0}
+.sla .v{font-family:var(--display);font-size:21px;color:var(--navy);font-weight:600;line-height:1}
+.sla .l{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.35}
+
+.flag{
+  border-left:3px solid var(--gold);background:var(--gold-soft);
+  padding:11px 14px;font-size:13px;border-radius:0 4px 4px 0;margin:0 0 22px
+}
+.flag b{display:block;font-size:11px;font-family:var(--mono);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+
+/* ---------- smartsheet chrome ---------- */
+.ss{border:1px solid var(--rule);border-radius:6px;background:#fff;overflow:hidden}
+.ss-bar{
+  display:flex;align-items:center;gap:8px;background:var(--navy);
+  padding:9px 12px;color:#DCE4F7
+}
+.ss-bar .dot{width:9px;height:9px;border-radius:50%;background:#3C4881;flex:none}
+.ss-bar .t{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#DCE4F7}
+.ss-tabs{display:flex;gap:0;background:#EEF1F9;border-bottom:1px solid var(--rule);overflow-x:auto}
+.ss-tabs button{
+  border:0;background:none;padding:10px 15px;cursor:pointer;white-space:nowrap;
+  font-family:var(--body);font-size:12.5px;color:var(--muted);
+  border-bottom:2px solid transparent;transition:color .15s,border-color .15s
+}
+.ss-tabs button:hover{color:var(--navy)}
+.ss-tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--gold);background:#fff;font-weight:600}
+.ss-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.ss-body{padding:16px 16px 18px;min-height:330px}
+.ss-cap{
+  font-size:12px;color:var(--muted);padding:0 16px 16px;line-height:1.45
+}
+.ss-cap b{color:var(--ink);font-weight:600}
+
+/* grid table */
+table.grid{width:100%;border-collapse:collapse;font-size:12px}
+table.grid th{
+  background:#EEF1F9;text-align:left;padding:7px 8px;border:1px solid var(--rule);
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;white-space:nowrap
+}
+table.grid td{padding:7px 8px;border:1px solid var(--rule);vertical-align:top}
+table.grid td.rownum{background:#F6F7FB;color:#9AA3BC;font-family:var(--mono);font-size:10px;
+  text-align:right;width:26px}
+table.grid tr.child td.nm{padding-left:24px;color:var(--muted)}
+table.grid td.nm{font-weight:500}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:3px;display:inline-block;white-space:nowrap}
+.tag.std{background:#EEF1F9;color:var(--navy-2);border:1px solid var(--rule)}
+.tag.ent{background:#E6EDFA;color:var(--navy);border:1px solid #BDCBEA}
+.tag.p1{background:#FBEDEC;color:var(--red);border:1px solid #E3C4C1}
+.tag.p2{background:var(--gold-soft);color:var(--amber);border:1px solid #E3CFA4}
+.tag.p3{background:#EEF1F9;color:var(--muted);border:1px solid var(--rule)}
+.rag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.rag.g{background:var(--green)}.rag.a{background:var(--amber)}.rag.r{background:var(--red)}
+.lock{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+/* form mock */
+.formmock{max-width:520px}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--ink)}
+.fld label .req{color:var(--red);font-weight:400}
+.fld .inp{
+  border:1px solid var(--rule);border-radius:4px;background:#FCFDFF;padding:8px 10px;
+  font-size:12.5px;color:var(--muted);min-height:34px
+}
+.fld .inp.sel::after{content:"▾";float:right;color:#9AA3BC}
+.fld .hint{font-size:11px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px;color:var(--ink)}
+.chk i{width:13px;height:13px;border:1px solid var(--rule);border-radius:3px;background:#fff;flex:none}
+.formcols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (max-width:520px){.formcols{grid-template-columns:1fr}}
+
+/* automations */
+.auto{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:12.5px}
+.auto:last-child{border-bottom:0}
+.auto .n{font-family:var(--mono);font-size:10.5px;color:var(--gold);flex:none;padding-top:2px;width:22px}
+.auto .w{flex:1}
+.auto .trig{font-family:var(--mono);font-size:11px;color:var(--navy-2);display:block;margin-bottom:3px}
+.auto .act{color:var(--muted)}
+
+/* approval request mock */
+.appr{border:1px solid var(--rule);border-radius:5px;overflow:hidden;max-width:560px}
+.appr .h{background:#EEF1F9;padding:10px 14px;border-bottom:1px solid var(--rule);
+  font-size:12.5px;font-weight:600;color:var(--navy)}
+.appr .b{padding:14px}
+.appr .row{display:grid;grid-template-columns:150px 1fr;gap:5px 12px;font-size:12.5px;padding:5px 0;
+  border-bottom:1px solid #EEF1F9}
+.appr .row:last-of-type{border-bottom:0}
+.appr .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);padding-top:2px}
+.appr .pick{margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
+.appr .pick .lbl{font-size:12px;font-weight:600;margin-bottom:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:7px}
+.fauxbtn{font-size:12px;padding:6px 12px;border-radius:4px;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+.fauxbtn.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+/* dashboard mock */
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
+.metric{border:1px solid var(--rule);border-radius:5px;padding:11px 12px;background:#fff}
+.metric .v{font-family:var(--display);font-size:24px;color:var(--navy);font-weight:600;line-height:1}
+.metric .l{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.3}
+.bars{display:flex;flex-direction:column;gap:9px}
+.barrow{display:grid;grid-template-columns:112px 1fr 34px;align-items:center;gap:10px;font-size:11.5px}
+.bartrack{background:#EEF1F9;border-radius:2px;height:13px;overflow:hidden}
+.barfill{height:100%;background:var(--navy-2)}
+.barfill.gold{background:var(--gold)}
+.barval{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right}
+
+/* ---------- scorecard (interactive signature) ---------- */
+.calc{border:1px solid var(--rule);border-radius:5px;background:#fff;padding:15px}
+.calc h5{margin:0 0 3px;font-size:13px;color:var(--navy);font-weight:600}
+.calc .sub{font-size:11.5px;color:var(--muted);margin:0 0 13px}
+.crit{display:grid;grid-template-columns:1fr 92px;gap:9px 12px;align-items:center;margin-bottom:9px}
+.crit .cn{font-size:12.5px}
+.crit .cn span{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:5px}
+.crit input[type=range]{width:100%;accent-color:var(--navy-2);margin:0}
+.crit .cv{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right}
+.critwrap{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center;margin-bottom:10px}
+.dimhead{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);margin:14px 0 9px;padding-top:11px;border-top:1px solid #EEF1F9
+}
+.dimhead:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px;padding-top:14px;border-top:1px solid var(--rule)}
+.score{border:1px solid var(--rule);border-radius:4px;padding:10px 12px;background:var(--paper)}
+.score .sl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.score .sv{font-family:var(--display);font-size:29px;font-weight:600;line-height:1.05;margin-top:3px}
+.score .sm{font-size:11px;margin-top:3px}
+.score.pass .sv{color:var(--green)} .score.pass .sm{color:var(--green)}
+.score.fail .sv{color:var(--red)} .score.fail .sm{color:var(--red)}
+.verdict{margin-top:11px;padding:11px 13px;border-radius:4px;font-size:13px;border:1px solid var(--rule)}
+.verdict b{display:block;font-family:var(--display);font-size:17px;margin-bottom:3px;font-weight:600}
+.verdict.v-app{background:#EDF4F0;border-color:#B6CEC2;color:var(--green)}
+.verdict.v-cond{background:var(--gold-soft);border-color:#E3CFA4;color:var(--amber)}
+.verdict.v-def{background:#EEF1F9;border-color:var(--rule);color:var(--muted)}
+.verdict.v-rej{background:#FBEDEC;border-color:#E3C4C1;color:var(--red)}
+.verdict span{display:block;color:var(--ink);font-size:12.5px;margin-top:2px}
+.trk{margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
+.trk .tl{font-size:12px;font-weight:600;margin-bottom:8px}
+.trkopts{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin-bottom:10px}
+.trkopts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.trkout{font-size:12.5px;padding:9px 12px;border-radius:4px;background:var(--paper);border:1px solid var(--rule)}
+.trkout b{color:var(--navy)}
+
+/* footer */
+footer{border-top:1px solid var(--rule);margin-top:20px;padding-top:20px;
+  font-size:12px;color:var(--muted);line-height:1.6}
+footer b{color:var(--ink)}
+.navbtns{display:flex;justify-content:space-between;gap:12px;margin-top:34px;
+  padding-top:20px;border-top:1px solid var(--rule)}
+.navbtn{
+  border:1px solid var(--rule);background:#fff;border-radius:4px;padding:10px 15px;
+  cursor:pointer;font-family:var(--body);font-size:13px;color:var(--navy);text-align:left;max-width:47%
+}
+.navbtn:hover:not(:disabled){border-color:var(--navy-2)}
+.navbtn:disabled{opacity:.35;cursor:default}
+.navbtn small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.navbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <p class="eyebrow">Arch Global Legal Operations</p>
+    <h1>Project Lifecycle Management &amp; Approval Workflow</h1>
+    <p class="lede">Walk the process one phase at a time. The left column is what happens and who decides. The right column is what that looks like in Smartsheet.</p>
+    <p class="note">The Smartsheet views here are working mock-ups built from the implementation specification — they are not screenshots of a live system, and no row contains real project data. Use the arrow keys or the rail below to move between phases.</p>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Lifecycle phases">
+  <div class="rail-inner" role="tablist" id="rail"></div>
+</nav>
+
+<div class="wrap">
+  <div class="split">
+    <section id="processCol" aria-live="polite">
+      <p class="colhead">The process</p>
+      <div id="processBody"></div>
+    </section>
+
+    <section>
+      <p class="colhead">In Smartsheet</p>
+      <div class="ss">
+        <div class="ss-bar"><span class="dot"></span><span class="t" id="ssTitle">GLO Project Portfolio</span></div>
+        <div class="ss-tabs" role="tablist" aria-label="Smartsheet views" id="ssTabs"></div>
+        <div class="ss-body" id="ssBody"></div>
+        <p class="ss-cap" id="ssCap"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="navbtns">
+    <button class="navbtn" id="prevBtn"><small>Previous</small><span></span></button>
+    <button class="navbtn" id="nextBtn" style="text-align:right"><small>Next</small><span></span></button>
+  </div>
+
+  <footer>
+    <b>Sources.</b> Approval Workflow Framework v1.5 DRAFT · LOAWF Appendices v1.5 DRAFT · PLM Framework Smartsheet Process v2.
+    Where the three documents differ, this walkthrough uses the reading most consistent with the overall framework and marks the point with a build note.
+    <br><b>Status.</b> Draft for review. Items marked as build notes require confirmation before the workflow is configured.
+  </footer>
+</div>
+
+<script>
+/* ============================ CONTENT ============================ */
+const P = [
+  {
+    no:"Phase 1", name:"Intake &amp; triage", gate:"Gate 0",
+    title:"Every request arrives the same way",
+    sub:"One entry point, one record, one recorded disposition. Work cannot begin before that record exists.",
+    blocks:[
+      {h:"What happens", li:[
+        "The requester submits the <b>Front Door</b> form. Smartsheet creates the record and issues a tracking number in the format GLO-YYYY-####.",
+        "Intake reviews the submission for completeness against the minimum data standard.",
+        "Triage confirms the request is a project rather than business-as-usual, and checks it against the existing portfolio for duplicates.",
+        "Requests involving AI — including AI features embedded in tools already in use — are flagged and routed to Information Security, Privacy and Legal before evaluation begins."
+      ]},
+      {h:"Two ways in", li:[
+        "<b>Pathway A — roadmap.</b> Pre-qualified during strategic planning. Skips Gate 0 and enters at Gate 1 with abbreviated scoring.",
+        "<b>Pathway B — segment request.</b> The common path. Full triage and full scoring, with a named segment sponsor."
+      ]},
+      {h:"Controlled exceptions", li:[
+        "<b>Pilot or proof of concept.</b> Governed on the Standard Track whatever the eventual scope, and judged again at Gate 1.5.",
+        "<b>Emergency fast-track.</b> Only for a deadline under 30 days, a material control failure, or an executive mandate with board or regulatory visibility. Maximum three at once, never for P2 or P3.",
+        "<b>GLO-originated requests.</b> Must be seconded by a Segment General Counsel. The Head of GLO recuses and the full Committee reviews."
+      ]}
+    ],
+    sla:[["2 days","Acknowledgement and tracking number issued"],["3 days","Completeness review"],["5 days","Triage disposition recorded"],["5 days","Requester deadline to supply missing information"]],
+    gateCard:{
+      k:"Gate 0", h:"Triage",
+      q:"Is this a project, is the request complete, and where should it go?",
+      who:[["Records","Intake review"],["Owns","Head of GLO, who is also the route for an escalated request"],["Captured","Disposition, date, decision-maker, rationale, conditions"]],
+      out:[["Proceed","g"],["Return for completion",""],["Redirect to BAU",""],["Decline","r"],["Escalate","a"]]
+    },
+    flag:{b:"Build note", t:"The current form specification is missing routing fields the framework requires — work type, impact, urgency, risk tier and data sensitivity — plus the AI supplement, the change-readiness checklist and the sponsor attestation. Triage cannot route as designed until these are added. The Gate 0 dropdown also omits <i>Escalate</i>."},
+    ssTitle:"Front Door intake",
+    tabs:[
+      {n:"Intake form", cap:"<b>What the requester sees.</b> Conditional partner checkboxes decide which functions get an update request later, in the planning phase.", html:formHTML()},
+      {n:"Triage queue", cap:"<b>What intake works from.</b> The queue report shows every request without a Gate 0 decision, aged by days since submission, so a missed service level is visible before it is breached.", html:triageHTML()},
+      {n:"Automations", cap:"<b>What runs without anyone asking.</b> Automation sets the clock and chases the deadline. It never decides a disposition.", html:autoHTML([
+        [1,"New row added (form submission)","Notify the intake lead · set status to Submitted · set the triage due date"],
+        [2,"Triage due date reached and Gate 0 decision is blank","Escalate to the intake lead and the Head of GLO"],
+        [3,"Gate 0 decision changes","Notify the requester with the decision and next steps — including the specific questions if the request is returned"]
+      ])}
+    ]
+  },
+
+  {
+    no:"Phase 1", name:"Evaluation", gate:"Gate 1",
+    title:"Scoring turns a request into a recommendation",
+    sub:"Two dimensions, six criteria, published anchors and required evidence. The score sets the recommendation; a person still makes the decision.",
+    blocks:[
+      {h:"What happens", li:[
+        "Each criterion is scored 1 to 5 against the published anchors, with evidence recorded alongside the score.",
+        "Smartsheet calculates a <b>Value</b> score and a <b>Feasibility</b> score, each on a 0–100 scale.",
+        "<b>Governance track</b> is set from observable facts — weeks of effort, regions affected, cross-functional dependencies — not from the score.",
+        "<b>Priority</b> is set from objective triggers. The project manager proposes, the Head of GLO recommends, the Committee approves.",
+        "Borderline scores of 45 to 49 may be escalated to the Committee with a short justification memo."
+      ]},
+      {h:"Try it", li:["Move the sliders in the scorecard to the right and watch the recommendation change. Both dimensions have to reach 50."]}
+    ],
+    gateCard:{
+      k:"Gate 1", h:"Approve to plan",
+      q:"Do we commit planning capacity to this?",
+      who:[["Standard Track","Head of GLO under delegated authority"],["Enterprise Track","GLO Governance Committee"],["Also","Segment GC approves segment-specific Enterprise Track work"]],
+      out:[["Approved","g"],["Approved with conditions","a"],["Deferred",""],["Rejected","r"]]
+    },
+    flag:{b:"Build note", t:"Three points to confirm. Roadmap projects are abbreviated to Feasibility only in the framework and to Value only in the Smartsheet walkthrough. A simplified four-criterion Standard Track scorecard survives in the appendices but only the six-criterion model is being built. And the sheet calculates a combined total score that no decision rule uses — treat it as reporting only."},
+    ssTitle:"Evaluation and scoring",
+    tabs:[
+      {n:"Scorecard", cap:"<b>Live calculation.</b> The formulas shown here are the ones specified for the sheet. Approval needs both dimensions at 50 or above; the P2 / P3 split uses a Value score of 70.", html:calcHTML()},
+      {n:"Sheet columns", cap:"<b>Where it lives.</b> Scores sit on the same row as the request, so the recommendation and its evidence travel together to the approver.", html:scoreColsHTML()},
+      {n:"Committee queue", cap:"<b>What the Committee receives.</b> A report of everything awaiting a Gate 1 or Gate 2 decision, with the scoring summary already attached.", html:queueHTML()},
+      {n:"Automations", cap:"<b>Routing and follow-up.</b> A deferred request does not go quiet — the reminder fires at 90 days.", html:autoHTML([
+        [4,"Gate 0 = Proceed and all scoring fields complete","Notify the Governance Committee · add to the Pending Gate 1 view"],
+        [5,"Gate 1 = Approved or Approved with conditions","Notify the assigned project manager and the sponsor · move the phase to Planning"],
+        [11,"90 days after a Gate 1 deferral","Remind intake to re-review the deferred request"]
+      ])}
+    ]
+  },
+
+  {
+    no:"Phase 2", name:"Planning", gate:"Gate 2",
+    title:"Approval to plan is not approval to build",
+    sub:"Planning converts an approved request into a controlled baseline. Gate 2 is where the build and the spend are authorised.",
+    blocks:[
+      {h:"The six pillars", li:[
+        "<b>Charter</b> — objectives, success measures with baseline and target, governance cadence, escalation path.",
+        "<b>Scope</b> — in and out of scope, deliverables, acceptance criteria, interfaces and handoffs.",
+        "<b>Resources</b> — named roles, SME commitments, partner approvers, the business-as-usual owner.",
+        "<b>Budget</b> — estimate, funding source, spending authority, procurement and contract path.",
+        "<b>Schedule</b> — milestones, critical path, dependency dates, reporting cadence.",
+        "<b>Execution plan</b> — workstreams, change control, communications and training, go-live criteria."
+      ]},
+      {h:"Partner sign-offs", li:[
+        "IT, Information Security, Privacy, Procurement and Finance sign off where the work type calls for it.",
+        "Reviews run <b>in parallel</b> against a 10-business-day service level. A missed service level escalates to the Head of GLO.",
+        "The benefits baseline must be captured and the measurement approach validated before Gate 2 — you cannot show improvement without a starting point."
+      ]}
+    ],
+    gateCard:{
+      k:"Gate 2", h:"Plan approval",
+      q:"Is the plan sound enough to authorise build and spend?",
+      who:[["Standard Track","Head of GLO under delegated authority"],["Enterprise Track","GLO Governance Committee"],["Also","All applicable partner sign-offs evidenced first"]],
+      out:[["Approved","g"],["Approved with conditions","a"],["Deferred",""],["Rejected","r"]]
+    },
+    flag:{b:"Build note", t:"The Smartsheet decision authority matrix sends every Gate 2 decision to the Committee, which would remove the Head of GLO's delegated authority for Standard Track work and leave the Standard Track with no purpose. This walkthrough keeps the delegation, reported to the Committee monthly. Confirm before the approval workflows are configured."},
+    ssTitle:"Planning and partner sign-off",
+    tabs:[
+      {n:"Sign-off tracker", cap:"<b>Parallel, not sequential.</b> Each flagged partner receives an update request at the same time. The project manager is notified only when the last one lands.", html:signoffHTML()},
+      {n:"Gate 2 request", cap:"<b>A decision, not a research project.</b> The approver picks from a controlled list. Smartsheet captures the identity and timestamp, then locks the field.", html:apprHTML("Gate 2 — Plan approval","GLO-2026-0042","Enterprise","P2 — Strategic")},
+      {n:"Automations", cap:"<b>Chasing the partners.</b> Automation 6 fires once per checkbox ticked at intake, which is why the intake checkboxes matter.", html:autoHTML([
+        [6,"Phase = Planning and a partner checkbox is true","Send an update request to that function — IT, InfoSec, Privacy, Procurement or Finance"],
+        [7,"Phase = Planning and all required sign-offs complete","Notify the project manager that the project is ready for Gate 2"]
+      ])}
+    ]
+  },
+
+  {
+    no:"Phase 3", name:"Implementation", gate:"In-phase controls",
+    title:"Delivery is controlled, not just tracked",
+    sub:"Six sub-phases from mobilisation to hypercare, with logs, change thresholds and escalation triggers running underneath.",
+    blocks:[
+      {h:"Sub-phases", li:[
+        "Mobilise and kick off — baselines confirmed, control logs activated.",
+        "Requirements and design signed off by the sponsor and key SMEs <b>before</b> build.",
+        "Build and configure, with vendor deliverables held to agreed acceptance criteria.",
+        "Testing and user acceptance testing, with sponsor sign-off required before go-live.",
+        "Training, communications and adoption readiness.",
+        "Go-live and hypercare, scaled to governance track and user impact."
+      ]},
+      {h:"Change control thresholds", li:[
+        "<b>Minor</b> — under 2 weeks, under 5% budget: sponsor approves.",
+        "<b>Moderate</b> — 2 to 6 weeks, 5 to 15% budget: Head of GLO and sponsor approve.",
+        "<b>Major</b> — over 6 weeks, over 15% budget, or material scope expansion: Committee approves.",
+        "Affected stakeholders are notified of an approved change within 3 business days."
+      ]},
+      {h:"Escalation triggers", li:[
+        "Milestone slip over 10 business days · dependency blocked over 5 business days · any unmitigated high risk · a scope or budget change needing Committee approval · a service level breached two periods running."
+      ]}
+    ],
+    gateCard:{
+      k:"Running control", h:"Status and escalation",
+      q:"Is delivery on track, and what needs a leadership decision?",
+      who:[["Level 1","Project manager — delivery issues, delays under 2 weeks"],["Level 2","Head of GLO or sponsor — scope questions, delays over 2 weeks"],["Level 3","Committee — cross-segment conflict, overrun above 15%"],["Level 4","Chief Legal Officer — unresolved disputes, enterprise risk"]],
+      out:[["Green","g"],["Amber","a"],["Red","r"]]
+    },
+    flag:{b:"Build note", t:"Status cadence is described two ways: by governance track in the framework, and by priority in the Smartsheet document. This walkthrough uses priority for the status rhythm — P1 weekly, P2 biweekly, P3 monthly — and governance track for approval authority and documentation depth. The change thresholds above have no fields or approval routing configured yet."},
+    ssTitle:"Delivery tracking",
+    tabs:[
+      {n:"Project rows", cap:"<b>Hierarchy.</b> The project is the parent row; phase milestones and gate decisions are children. Delivery progress and governance history stay in one structure.", html:deliveryHTML()},
+      {n:"At-risk report", cap:"<b>Exceptions only.</b> Every red and amber project with its risk narrative and the owner of the mitigation.", html:riskHTML()},
+      {n:"Automations", cap:"<b>Status without nagging.</b> The update request goes out on a schedule so the project manager fills in a form rather than writing a report.", html:autoHTML([
+        [8,"Every 2 weeks · Enterprise Track and phase = Implementation","Send a status update request to the project manager"],
+        [9,"4 weeks after the go-live date","Prompt the project manager to assess hypercare exit readiness"]
+      ])}
+    ]
+  },
+
+  {
+    no:"Phase 4", name:"Closure", gate:"Gate 3",
+    title:"Closure is earned, not declared",
+    sub:"A project closes when someone owns it, the evidence is filed and the measurement is scheduled.",
+    blocks:[
+      {h:"Eligible to close when", li:[
+        "Every charter deliverable is complete and accepted.",
+        "Acceptance testing or quality review is satisfactorily complete, where it applies.",
+        "Outstanding risks and issues are resolved or formally accepted by the sponsor.",
+        "Knowledge transfer to the operational owner is done.",
+        "Final budget reconciliation is performed.",
+        "The sponsor confirms the objectives were met."
+      ]},
+      {h:"Handoff to business-as-usual", li:[
+        "A <b>named</b> operational owner, an active support and triage path, documented escalation contacts.",
+        "Runbooks, SOPs, training material, decision log and change log filed and linked.",
+        "Security, privacy and compliance evidence retained; residual risks accepted or mitigated with a named owner.",
+        "30-day maximum transition from Gate 3 to business-as-usual. Extending it needs sponsor sign-off.",
+        "Project records retained for a minimum of five years. Approvals must not sit only in email or chat."
+      ]}
+    ],
+    gateCard:{
+      k:"Gate 3", h:"Close and transition",
+      q:"Is it accepted, owned, documented and set up to be measured?",
+      who:[["Accepts","Business sponsor, with the GLO project manager"],["Visibility","Committee, for Enterprise Track and high-cost work"],["Sets up","Benefits check-ins scheduled at 30, 60 and 90 days"]],
+      out:[["Approved","g"],["Approved with conditions","a"],["Deferred",""],["Rejected","r"]]
+    },
+    flag:{b:"Build note", t:"The Gate 3 dropdown as specified omits <i>Rejected</i>, and there is no <i>Terminated</i> status anywhere in the list — so a formally terminated project currently has nowhere to land in the system. There is also no Gate 1.5 decision field for pilots."},
+    ssTitle:"Closure and handoff",
+    tabs:[
+      {n:"Closure checklist", cap:"<b>Evidence, not assertion.</b> Each line carries an owner and a link to where the deliverable actually lives.", html:closureHTML()},
+      {n:"Gate 3 request", cap:"<b>Sponsor acceptance.</b> Once recorded, the decision field locks — gate history cannot be edited after the fact.", html:apprHTML("Gate 3 — Close and transition","GLO-2026-0031","Standard","P3 — Optimisation")},
+      {n:"Audit trail", cap:"<b>What an auditor would ask for.</b> Every gate decision with its approver, timestamp and rationale, held on the record rather than in an inbox.", html:auditHTML()}
+    ]
+  },
+
+  {
+    no:"After closure", name:"Benefits &amp; portfolio", gate:"30 / 60 / 90",
+    title:"The lifecycle does not end at go-live",
+    sub:"Closure schedules the measurement. The portfolio view is what leadership actually reads.",
+    blocks:[
+      {h:"Benefits check-ins", li:[
+        "<b>30 days</b> — system stability, initial adoption, critical issues resolved.",
+        "<b>60 days</b> — usage trends, process compliance, early benefit indicators.",
+        "<b>90 days</b> — full benefits assessment against the baseline, and validation of the value delivered.",
+        "The operational owner reports performance against the baseline captured at Gate 2, using the agreed data source."
+      ]},
+      {h:"When benefits are off track", li:[
+        "A corrective action plan is required — root cause, actions, owner, due date, recorded on the project.",
+        "Escalation is mandatory if a target is missed two periods running, if adoption is more than 20% below target, or if the fix needs cross-functional trade-offs.",
+        "Any new work identified goes back through the Front Door. Nothing gets absorbed as informal extra scope."
+      ]},
+      {h:"Looking back", li:[
+        "A structured look-back at 6 to 12 months for enterprise-wide projects and any project over $100K.",
+        "An annual portfolio review covering delivery performance, value delivered, capacity use and process adherence — distributed to all General Counsels.",
+        "Findings feed the next year's prioritisation criteria, intake form and portfolio plan."
+      ]}
+    ],
+    gateCard:{
+      k:"Reporting", h:"What leadership receives",
+      q:"Is the portfolio healthy, and what needs attention?",
+      who:[["Monthly","Portfolio health report to GLO leadership"],["Quarterly","Executive summary to the General Counsel and segment leadership"],["Annually","Portfolio review and look-back findings to all General Counsels"]],
+      out:[["Live dashboard","g"],["Filterable by segment, track, priority",""],["Drill-down to the record",""]]
+    },
+    flag:{b:"Build note", t:"Dashboard access and permission levels for General Counsels and segment leadership are not defined in any of the source documents and need to be set before the dashboard is published."},
+    ssTitle:"Benefits and executive dashboard",
+    tabs:[
+      {n:"Executive dashboard", cap:"<b>Illustrative figures.</b> The metrics and charts are the ones specified for the dashboard; the numbers are placeholders until the system carries live data.", html:dashHTML()},
+      {n:"Benefits tracking", cap:"<b>Follow-through, visible.</b> A check-in that has not happened shows as overdue rather than disappearing.", html:benefitsHTML()},
+      {n:"Automations", cap:"<b>The reminder that closes the loop.</b> Without it, benefits measurement is the first thing that quietly stops happening.", html:autoHTML([
+        [10,"30, 60 and 90 days after the actual completion date","Remind the sponsor and the project manager to complete the benefits check-in"]
+      ])}
+    ]
+  }
+];
+
+/* ============================ MOCK BUILDERS ============================ */
+function formHTML(){return `
+<div class="formmock">
+  <div class="fld"><label>Request title <span class="req">*</span></label><div class="inp">Contract intake redesign — Reinsurance</div><div class="hint">Text · max 100 characters</div></div>
+  <div class="formcols">
+    <div class="fld"><label>Requesting segment <span class="req">*</span></label><div class="inp sel">Reinsurance</div></div>
+    <div class="fld"><label>Estimated duration <span class="req">*</span></label><div class="inp sel">8–12 wks</div></div>
+  </div>
+  <div class="fld"><label>Business problem or opportunity <span class="req">*</span></label><div class="inp" style="min-height:56px">Describe the current pain point, who is affected, and baseline data where available…</div><div class="hint">Multi-line · min 100 characters</div></div>
+  <div class="formcols">
+    <div class="fld"><label>Executive sponsor <span class="req">*</span></label><div class="inp sel">Contact list</div><div class="hint">Director level or above</div></div>
+    <div class="fld"><label>Business owner <span class="req">*</span></label><div class="inp sel">Contact list</div><div class="hint">Day-to-day authority</div></div>
+  </div>
+  <div class="fld"><label>Strategic priority alignment <span class="req">*</span></label><div class="inp sel">Operational excellence</div></div>
+  <div class="fld"><label style="margin-bottom:7px">Partner involvement</label>
+    <div class="chk"><i></i> IT involvement required</div>
+    <div class="chk"><i></i> InfoSec review required</div>
+    <div class="chk"><i></i> Privacy review required</div>
+    <div class="chk"><i></i> Procurement involvement</div>
+    <div class="chk"><i></i> Finance approval required</div>
+    <div class="hint" style="margin-top:6px">Each box ticked triggers an update request to that function during planning</div>
+  </div>
+  <div class="fld"><label>Supporting documents</label><div class="inp">Attach business case, audit finding, workflow map…</div></div>
+</div>`;}
+
+function triageHTML(){return `
+<table class="grid"><thead><tr>
+<th></th><th>Request ID</th><th>Title</th><th>Segment</th><th>Submitted</th><th>Age</th><th>Gate 0 decision</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">GLO-2026-0058</td><td>Sample — outside counsel guidelines refresh</td><td>Corporate</td><td>18 Aug</td><td>2 d</td><td style="color:var(--muted)">—</td></tr>
+<tr><td class="rownum">2</td><td class="nm">GLO-2026-0057</td><td>Sample — matter intake form rebuild</td><td>Insurance</td><td>17 Aug</td><td>3 d</td><td style="color:var(--muted)">—</td></tr>
+<tr><td class="rownum">3</td><td class="nm">GLO-2026-0056</td><td>Sample — template library clean-up</td><td>Mortgage</td><td>14 Aug</td><td><b style="color:var(--red)">6 d</b></td><td style="color:var(--red)">Overdue · escalated</td></tr>
+<tr><td class="rownum">4</td><td class="nm">GLO-2026-0055</td><td>Sample — e-billing rule exceptions</td><td>Reinsurance</td><td>13 Aug</td><td>7 d</td><td>Return for completion</td></tr>
+<tr><td class="rownum">5</td><td class="nm">GLO-2026-0054</td><td>Sample — NDA turnaround question</td><td>Corporate</td><td>12 Aug</td><td>8 d</td><td>Redirect to BAU</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">Row 3 shows automation 2 in action: the triage due date passed with the decision field still blank, so the escalation fired to the intake lead and the Head of GLO.</p>`;}
+
+function scoreColsHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Column</th><th>Type</th><th>Definition</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">Strategic alignment</td><td>Number</td><td>1–5 · Value · weight 20%</td></tr>
+<tr><td class="rownum">2</td><td class="nm">Operational &amp; financial impact</td><td>Number</td><td>1–5 · Value · weight 20%</td></tr>
+<tr><td class="rownum">3</td><td class="nm">Risk &amp; compliance impact</td><td>Number</td><td>1–5 · Value · weight 20%</td></tr>
+<tr><td class="rownum">4</td><td class="nm">Technical &amp; data readiness</td><td>Number</td><td>1–5 · Feasibility · weight 15%</td></tr>
+<tr><td class="rownum">5</td><td class="nm">Resource availability</td><td>Number</td><td>1–5 · Feasibility · weight 15%</td></tr>
+<tr><td class="rownum">6</td><td class="nm">Delivery readiness</td><td>Number</td><td>1–5 · Feasibility · weight 10%</td></tr>
+<tr><td class="rownum">7</td><td class="nm">Value score</td><td>Formula</td><td style="font-family:var(--mono);font-size:10.5px">=((SA/5*0.20)+(OFI/5*0.20)+(RCI/5*0.20))/0.60*100</td></tr>
+<tr><td class="rownum">8</td><td class="nm">Feasibility score</td><td>Formula</td><td style="font-family:var(--mono);font-size:10.5px">=((TDR/5*0.15)+(RA/5*0.15)+(DR/5*0.10))/0.40*100</td></tr>
+<tr><td class="rownum">9</td><td class="nm">Governance track</td><td>Dropdown</td><td>Standard · Enterprise</td></tr>
+<tr><td class="rownum">10</td><td class="nm">Priority classification</td><td>Dropdown</td><td>P1 · P2 · P3</td></tr>
+</tbody></table>`;}
+
+function queueHTML(){return `
+<table class="grid"><thead><tr>
+<th></th><th>Request ID</th><th>Title</th><th>Track</th><th>Priority</th><th>Value</th><th>Feas.</th><th>Awaiting</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">GLO-2026-0042</td><td>Sample — CLM adoption, phase 2</td><td><span class="tag ent">Enterprise</span></td><td><span class="tag p2">P2</span></td><td><b>78</b></td><td><b>62</b></td><td>Gate 1</td></tr>
+<tr><td class="rownum">2</td><td class="nm">GLO-2026-0049</td><td>Sample — audit finding remediation</td><td><span class="tag ent">Enterprise</span></td><td><span class="tag p1">P1</span></td><td><b>86</b></td><td><b>54</b></td><td>Gate 1</td></tr>
+<tr><td class="rownum">3</td><td class="nm">GLO-2026-0037</td><td>Sample — spend reporting refresh</td><td><span class="tag std">Standard</span></td><td><span class="tag p3">P3</span></td><td><b style="color:var(--amber)">47</b></td><td><b>71</b></td><td>Gate 1 · borderline</td></tr>
+<tr><td class="rownum">4</td><td class="nm">GLO-2026-0028</td><td>Sample — knowledge taxonomy rebuild</td><td><span class="tag ent">Enterprise</span></td><td><span class="tag p2">P2</span></td><td><b>73</b></td><td><b>58</b></td><td>Gate 2</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">Row 3 sits in the 45–49 band, so it can go to the Committee with a short justification memo rather than being deferred automatically.</p>`;}
+
+function signoffHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Reviewer</th><th>Requested</th><th>Due</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">IT architecture</td><td>04 Aug</td><td>18 Aug</td><td><span class="rag g"></span>Signed off</td><td>Attached</td></tr>
+<tr><td class="rownum">2</td><td class="nm">Information Security</td><td>04 Aug</td><td>18 Aug</td><td><span class="rag g"></span>Signed off</td><td>Attached</td></tr>
+<tr><td class="rownum">3</td><td class="nm">Privacy</td><td>04 Aug</td><td>18 Aug</td><td><span class="rag a"></span>In review</td><td>—</td></tr>
+<tr><td class="rownum">4</td><td class="nm">Procurement</td><td>04 Aug</td><td>18 Aug</td><td><span class="rag r"></span>Overdue · escalated</td><td>—</td></tr>
+<tr><td class="rownum">5</td><td class="nm">Finance</td><td>04 Aug</td><td>18 Aug</td><td><span class="rag g"></span>Signed off</td><td>Attached</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">All five requests went out on the same day. Row 4 has passed the 10-business-day service level, which escalates to the Head of GLO rather than simply sitting there.</p>`;}
+
+function apprHTML(title,id,track,pri){return `
+<div class="appr">
+  <div class="h">Update request · ${title}</div>
+  <div class="b">
+    <div class="row"><span class="k">Request ID</span><span>${id}</span></div>
+    <div class="row"><span class="k">Governance track</span><span>${track}</span></div>
+    <div class="row"><span class="k">Priority</span><span>${pri}</span></div>
+    <div class="row"><span class="k">Recommendation</span><span>Approve, subject to the procurement sign-off landing</span></div>
+    <div class="row"><span class="k">Attached</span><span>Scorecard · charter · milestone plan · benefits baseline</span></div>
+    <div class="pick">
+      <div class="lbl">Decision</div>
+      <div class="btnrow">
+        <span class="fauxbtn sel">Approved</span>
+        <span class="fauxbtn">Approved with conditions</span>
+        <span class="fauxbtn">Deferred</span>
+        <span class="fauxbtn">Rejected</span>
+      </div>
+      <div style="margin-top:11px"><div class="lbl">Conditions or comments</div>
+        <div class="inp" style="border:1px solid var(--rule);border-radius:4px;padding:8px 10px;font-size:12px;color:var(--muted);min-height:44px">Recorded with the decision and carried on the project record…</div></div>
+      <p class="lock" style="margin:11px 0 0">Approver identity and timestamp captured automatically · field locks once the decision is recorded</p>
+    </div>
+  </div>
+</div>`;}
+
+function deliveryHTML(){return `
+<table class="grid"><thead><tr>
+<th></th><th>Row</th><th>Target</th><th>Actual</th><th>%</th><th>RAG</th><th>Owner</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">GLO-2026-0042 · Sample — CLM adoption, phase 2</td><td>28 Nov</td><td>—</td><td>46</td><td><span class="rag a"></span>Amber</td><td>GLO PM</td></tr>
+<tr class="child"><td class="rownum">2</td><td class="nm">Gate 1 — approved</td><td>12 Jun</td><td>12 Jun</td><td>100</td><td><span class="rag g"></span></td><td>Committee</td></tr>
+<tr class="child"><td class="rownum">3</td><td class="nm">Gate 2 — approved with conditions</td><td>05 Aug</td><td>07 Aug</td><td>100</td><td><span class="rag g"></span></td><td>Committee</td></tr>
+<tr class="child"><td class="rownum">4</td><td class="nm">Mobilise &amp; kickoff</td><td>12 Aug</td><td>12 Aug</td><td>100</td><td><span class="rag g"></span></td><td>GLO PM</td></tr>
+<tr class="child"><td class="rownum">5</td><td class="nm">Requirements &amp; design sign-off</td><td>29 Aug</td><td>—</td><td>70</td><td><span class="rag a"></span></td><td>Sponsor</td></tr>
+<tr class="child"><td class="rownum">6</td><td class="nm">Build / configure</td><td>10 Oct</td><td>—</td><td>0</td><td><span class="rag g"></span></td><td>Vendor</td></tr>
+<tr class="child"><td class="rownum">7</td><td class="nm">UAT &amp; sign-off</td><td>31 Oct</td><td>—</td><td>0</td><td><span class="rag g"></span></td><td>Sponsor</td></tr>
+<tr class="child"><td class="rownum">8</td><td class="nm">Go-live</td><td>21 Nov</td><td>—</td><td>0</td><td><span class="rag g"></span></td><td>GLO PM</td></tr>
+<tr class="child"><td class="rownum">9</td><td class="nm">Gate 3 — close &amp; transition</td><td>28 Nov</td><td>—</td><td>0</td><td><span class="rag g"></span></td><td>Sponsor</td></tr>
+</tbody></table>`;}
+
+function riskHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Project</th><th>RAG</th><th>Issue</th><th>Trigger met</th><th>Owner</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">GLO-2026-0042</td><td><span class="rag a"></span>Amber</td><td>Design sign-off waiting on SME availability</td><td>Dependency blocked 6 days</td><td>Sponsor</td></tr>
+<tr><td class="rownum">2</td><td class="nm">GLO-2026-0019</td><td><span class="rag r"></span>Red</td><td>Vendor deliverable rejected at acceptance review</td><td>Milestone slip 14 days</td><td>Head of GLO</td></tr>
+<tr><td class="rownum">3</td><td class="nm">GLO-2026-0033</td><td><span class="rag a"></span>Amber</td><td>Procurement sign-off past service level</td><td>Partner SLA breached</td><td>Head of GLO</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">Every row here matched a defined escalation trigger. Nothing appears on this report because someone felt uneasy about it.</p>`;}
+
+function closureHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Closure item</th><th>Status</th><th>Owner</th><th>Evidence</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">Sponsor acceptance recorded</td><td><span class="rag g"></span>Complete</td><td>Sponsor</td><td>Linked</td></tr>
+<tr><td class="rownum">2</td><td class="nm">Business-as-usual owner named, support path active</td><td><span class="rag g"></span>Complete</td><td>Ops owner</td><td>Linked</td></tr>
+<tr><td class="rownum">3</td><td class="nm">Documentation package — runbook, training, logs</td><td><span class="rag a"></span>In progress</td><td>GLO PM</td><td>Partial</td></tr>
+<tr><td class="rownum">4</td><td class="nm">Security / privacy / compliance closure evidence</td><td><span class="rag g"></span>Complete</td><td>InfoSec</td><td>Linked</td></tr>
+<tr><td class="rownum">5</td><td class="nm">Budget reconciliation and vendor closeout</td><td><span class="rag g"></span>Complete</td><td>Finance</td><td>Linked</td></tr>
+<tr><td class="rownum">6</td><td class="nm">Benefits baseline, targets and owner reaffirmed</td><td><span class="rag g"></span>Complete</td><td>Sponsor</td><td>Linked</td></tr>
+<tr><td class="rownum">7</td><td class="nm">Lessons learned recorded</td><td><span class="rag a"></span>In progress</td><td>GLO PM</td><td>—</td></tr>
+<tr><td class="rownum">8</td><td class="nm">30 / 60 / 90 check-ins scheduled</td><td><span class="rag g"></span>Complete</td><td>GLO PM</td><td>Linked</td></tr>
+</tbody></table>`;}
+
+function auditHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Gate</th><th>Decision</th><th>Decided by</th><th>Date</th><th>Field</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">Gate 0 — triage</td><td>Proceed to evaluation</td><td>Intake review</td><td>14 May</td><td class="lock">locked</td></tr>
+<tr><td class="rownum">2</td><td class="nm">Gate 1 — approve to plan</td><td>Approved</td><td>Governance Committee</td><td>12 Jun</td><td class="lock">locked</td></tr>
+<tr><td class="rownum">3</td><td class="nm">Gate 2 — plan approval</td><td>Approved with conditions</td><td>Governance Committee</td><td>07 Aug</td><td class="lock">locked</td></tr>
+<tr><td class="rownum">4</td><td class="nm">Change request — moderate</td><td>Approved</td><td>Head of GLO + sponsor</td><td>02 Sep</td><td class="lock">locked</td></tr>
+<tr><td class="rownum">5</td><td class="nm">Gate 3 — close &amp; transition</td><td>Pending</td><td>—</td><td>—</td><td class="lock">open</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">Rationale and conditions are held against each row. Approvals must not be stored solely in email or chat; records are retained for a minimum of five years.</p>`;}
+
+function dashHTML(){return `
+<div class="dash">
+  <div class="metric"><div class="v">—</div><div class="l">Active projects</div></div>
+  <div class="metric"><div class="v">—</div><div class="l">P1 in flight</div></div>
+  <div class="metric"><div class="v">—</div><div class="l">Awaiting a gate decision</div></div>
+  <div class="metric"><div class="v">—</div><div class="l">Gate 0 service level met</div></div>
+</div>
+<div class="bars">
+  <div class="barrow"><span>Initiation</span><div class="bartrack"><div class="barfill" style="width:22%"></div></div><span class="barval">—</span></div>
+  <div class="barrow"><span>Evaluation</span><div class="bartrack"><div class="barfill" style="width:34%"></div></div><span class="barval">—</span></div>
+  <div class="barrow"><span>Planning</span><div class="bartrack"><div class="barfill" style="width:48%"></div></div><span class="barval">—</span></div>
+  <div class="barrow"><span>Implementation</span><div class="bartrack"><div class="barfill" style="width:66%"></div></div><span class="barval">—</span></div>
+  <div class="barrow"><span>Closure</span><div class="bartrack"><div class="barfill" style="width:18%"></div></div><span class="barval">—</span></div>
+  <div class="barrow" style="margin-top:8px"><span>Standard Track</span><div class="bartrack"><div class="barfill gold" style="width:58%"></div></div><span class="barval">—</span></div>
+  <div class="barrow"><span>Enterprise Track</span><div class="bartrack"><div class="barfill gold" style="width:42%"></div></div><span class="barval">—</span></div>
+</div>
+<p style="font-size:11.5px;color:var(--muted);margin:14px 0 0">Filters: date range · segment · governance track · priority · phase · RAG · sponsor · project manager. Clicking any chart segment filters the project list; clicking a project opens its record and approval history.</p>`;}
+
+function benefitsHTML(){return `
+<table class="grid"><thead><tr><th></th><th>Closed project</th><th>Closed</th><th>30-day</th><th>60-day</th><th>90-day</th><th>Look-back</th></tr></thead><tbody>
+<tr><td class="rownum">1</td><td class="nm">Sample — intake triage redesign</td><td>02 Apr</td><td><span class="rag g"></span>Complete</td><td><span class="rag g"></span>Complete</td><td><span class="rag g"></span>Complete</td><td>Due Oct</td></tr>
+<tr><td class="rownum">2</td><td class="nm">Sample — e-billing rule set update</td><td>19 May</td><td><span class="rag g"></span>Complete</td><td><span class="rag a"></span>Pending</td><td>—</td><td>N/A</td></tr>
+<tr><td class="rownum">3</td><td class="nm">Sample — template standardisation</td><td>28 May</td><td><span class="rag r"></span>Overdue</td><td>—</td><td>—</td><td>N/A</td></tr>
+<tr><td class="rownum">4</td><td class="nm">Sample — spend analytics rollout</td><td>11 Jun</td><td><span class="rag g"></span>Complete</td><td>—</td><td>—</td><td>Due Dec</td></tr>
+</tbody></table>
+<p style="font-size:11.5px;color:var(--muted);margin:12px 0 0">Look-back is required for enterprise-wide projects and any project over $100K, 6 to 12 months after closure.</p>`;}
+
+function calcHTML(){return `
+<div class="calc">
+  <h5>Score a request</h5>
+  <p class="sub">Move each slider between 1 and 5. Both dimensions must reach 50 for approval.</p>
+  <div class="dimhead">Value · 60% · should we do this?</div>
+  <div id="valCrit"></div>
+  <div class="dimhead">Feasibility · 40% · can we do this?</div>
+  <div id="feaCrit"></div>
+
+  <div class="readout">
+    <div class="score" id="valBox"><div class="sl">Value score</div><div class="sv" id="valNum">0</div><div class="sm" id="valMsg"></div></div>
+    <div class="score" id="feaBox"><div class="sl">Feasibility score</div><div class="sv" id="feaNum">0</div><div class="sm" id="feaMsg"></div></div>
+  </div>
+  <div class="verdict v-rej" id="verdict"><b>—</b><span></span></div>
+
+  <div class="trk">
+    <div class="tl">Governance track — set by facts, not by score</div>
+    <div class="trkopts">
+      <label><input type="checkbox" id="tkEffort"> More than 8 weeks of effort</label>
+      <label><input type="checkbox" id="tkRegion"> Multi-region impact</label>
+      <label><input type="checkbox" id="tkDeps"> Cross-functional dependencies</label>
+    </div>
+    <div class="trkout" id="trkOut"></div>
+  </div>
+</div>`;}
+
+function autoHTML(rows){
+  return rows.map(r=>`<div class="auto"><span class="n">${r[0]}</span><span class="w"><span class="trig">${r[1]}</span><span class="act">${r[2]}</span></span></div>`).join("");
+}
+
+/* ============================ RENDER ============================ */
+const CRIT_V=[["Strategic alignment",20],["Operational &amp; financial impact",20],["Risk &amp; compliance impact",20]];
+const CRIT_F=[["Technical &amp; data readiness",15],["Resource availability",15],["Delivery readiness",10]];
+
+const rail=document.getElementById("rail");
+let cur=0, curTab=0;
+
+P.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.className="station"; b.setAttribute("role","tab"); b.type="button";
+  b.innerHTML=`<span class="no">${p.no}</span><span class="nm">${p.name}</span><span class="gt">${p.gate}</span>`;
+  b.addEventListener("click",()=>go(i));
+  rail.appendChild(b);
+});
+
+function go(i,tab){
+  cur=Math.max(0,Math.min(P.length-1,i));
+  curTab=tab||0;
+  renderProcess(); renderSS();
+  [...rail.children].forEach((c,n)=>c.setAttribute("aria-selected",n===cur?"true":"false"));
+  const pv=document.getElementById("prevBtn"), nx=document.getElementById("nextBtn");
+  pv.disabled=cur===0; nx.disabled=cur===P.length-1;
+  pv.querySelector("span").textContent=cur>0?stripTags(P[cur-1].name):"";
+  nx.querySelector("span").textContent=cur<P.length-1?stripTags(P[cur+1].name):"";
+  rail.children[cur].scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});
+}
+function stripTags(s){const d=document.createElement("div");d.innerHTML=s;return d.textContent;}
+
+function renderProcess(){
+  const p=P[cur]; let h=`<h2 class="phase">${p.title}</h2><p class="phase-sub">${p.sub}</p>`;
+  if(p.sla){
+    h+=`<div class="sla">`+p.sla.map(s=>`<div><div class="v">${s[0]}</div><div class="l">${s[1]}</div></div>`).join("")+`</div>`;
+  }
+  p.blocks.forEach(b=>{
+    h+=`<div class="block"><h3>${b.h}</h3><ul class="steps">`+b.li.map(x=>`<li>${x}</li>`).join("")+`</ul></div>`;
+  });
+  const g=p.gateCard;
+  h+=`<div class="gatecard"><span class="gk">${g.k}</span><h4>${g.h}</h4>
+      <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">${g.q}</p>
+      <dl class="who">`+g.who.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")+`</dl>
+      <div class="outcomes">`+g.out.map(o=>`<span class="pill ${o[1]}">${o[0]}</span>`).join("")+`</div></div>`;
+  if(p.flag) h+=`<div class="flag"><b>${p.flag.b}</b>${p.flag.t}</div>`;
+  document.getElementById("processBody").innerHTML=h;
+}
+
+function renderSS(){
+  const p=P[cur];
+  document.getElementById("ssTitle").textContent=p.ssTitle;
+  const tabs=document.getElementById("ssTabs");
+  tabs.innerHTML="";
+  p.tabs.forEach((t,i)=>{
+    const b=document.createElement("button");
+    b.type="button"; b.setAttribute("role","tab");
+    b.textContent=t.n; b.setAttribute("aria-selected",i===curTab?"true":"false");
+    b.addEventListener("click",()=>{curTab=i;renderSS();});
+    tabs.appendChild(b);
+  });
+  document.getElementById("ssBody").innerHTML=p.tabs[curTab].html;
+  document.getElementById("ssCap").innerHTML=p.tabs[curTab].cap;
+  if(document.getElementById("valCrit")) initCalc();
+}
+
+/* ---------- scorecard logic ---------- */
+const state={v:[3,3,3],f:[3,3,3]};
+function initCalc(){
+  const mk=(arr,key,host)=>{
+    host.innerHTML="";
+    arr.forEach((c,i)=>{
+      const row=document.createElement("div");
+      row.className="critwrap";
+      row.innerHTML=`<div class="cn">${c[0]}<span>${c[1]}%</span></div>
+        <div><input type="range" min="1" max="5" step="1" value="${state[key][i]}" aria-label="${stripTags(c[0])} score">
+        <div class="cv"><span>${state[key][i]}</span> of 5</div></div>`;
+      const inp=row.querySelector("input");
+      inp.addEventListener("input",e=>{
+        state[key][i]=+e.target.value;
+        row.querySelector(".cv span").textContent=e.target.value;
+        calc();
+      });
+      host.appendChild(row);
+    });
+  };
+  mk(CRIT_V,"v",document.getElementById("valCrit"));
+  mk(CRIT_F,"f",document.getElementById("feaCrit"));
+  ["tkEffort","tkRegion","tkDeps"].forEach(id=>{
+    document.getElementById(id).addEventListener("change",calc);
+  });
+  calc();
+}
+function calc(){
+  const vw=[.20,.20,.20], fw=[.15,.15,.10];
+  const val=state.v.reduce((a,s,i)=>a+(s/5*vw[i]),0)/0.60*100;
+  const fea=state.f.reduce((a,s,i)=>a+(s/5*fw[i]),0)/0.40*100;
+  const V=Math.round(val), F=Math.round(fea);
+  document.getElementById("valNum").textContent=V;
+  document.getElementById("feaNum").textContent=F;
+  const vb=document.getElementById("valBox"), fb=document.getElementById("feaBox");
+  vb.className="score "+(V>=50?"pass":"fail");
+  fb.className="score "+(F>=50?"pass":"fail");
+  document.getElementById("valMsg").textContent = V>=50?"Meets the minimum":(V>=45?"Borderline — 45 to 49":"Below the minimum");
+  document.getElementById("feaMsg").textContent = F>=50?"Meets the minimum":(F>=45?"Borderline — 45 to 49":"Below the minimum");
+
+  const vd=document.getElementById("verdict");
+  let cls,ttl,txt;
+  if(V>=50&&F>=50){cls="v-app";ttl="Approve";txt="The project merits the investment and GLO can deliver it. Priority would be "+(V>=70?"P2 unless a P1 trigger applies.":"P3 unless a P1 trigger applies.");}
+  else if(V>=50&&F<50){cls="v-cond";ttl="Approve with conditions";txt="Worth doing, but it needs a resource commitment or technical validation before planning starts. Conditions are recorded with a named owner and a date.";}
+  else if(V<50&&F>=50){cls="v-def";ttl="Defer";txt="Easy to deliver but limited benefit. Backlogged with a review date no more than 90 days out.";}
+  else{cls="v-rej";ttl="Reject";txt="Limited benefit and difficult to deliver. Closed with written rationale; the requester may resubmit after 30 days.";}
+  if((V>=45&&V<50)||(F>=45&&F<50)){txt+=" A borderline score can be escalated to the Committee with a short justification memo.";}
+  vd.className="verdict "+cls;
+  vd.innerHTML=`<b>${ttl}</b><span>${txt}</span>`;
+
+  const e=document.getElementById("tkEffort").checked,
+        r=document.getElementById("tkRegion").checked,
+        d=document.getElementById("tkDeps").checked;
+  const ent=e||r||d;
+  document.getElementById("trkOut").innerHTML = ent
+    ? `<b>Enterprise Track.</b> The Governance Committee approves at Gate 1 and Gate 2, with enhanced documentation and cross-functional sign-offs. Multi-region work takes this track whatever the effort.`
+    : `<b>Standard Track.</b> The Head of GLO approves at Gate 1 and Gate 2 under delegated authority, reported to the Committee monthly. Light documentation.`;
+}
+
+document.getElementById("prevBtn").addEventListener("click",()=>go(cur-1));
+document.getElementById("nextBtn").addEventListener("click",()=>go(cur+1));
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea")) return;
+  if(e.key==="ArrowRight") go(cur+1);
+  if(e.key==="ArrowLeft") go(cur-1);
+});
+go(0);
+</script>
+</body>
+</html>
